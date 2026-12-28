@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() {
+      return request.auth != null && request.auth.token.email_verified == true
+        && request.auth.token.email == 'jadedivinagracia33@gmail.com';
+    }
+    function text(v, max) { return v is string && v.size() <= max; }
+
+    match /settings/prices {
+      allow read: if true;
+      allow write: if owner();
+    }
+    match /orders/{id} {
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','email','plan','price','business','phone','details','method','reference','status','created'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.status == 'new'
+        && request.resource.data.created == request.time
+        && request.resource.data.plan in ['starter','business','custom']
+        && text(request.resource.data.price, 30)
+        && text(request.resource.data.business, 100)
+        && text(request.resource.data.phone, 30)
+        && text(request.resource.data.details, 1000)
+        && text(request.resource.data.method, 10)
+        && text(request.resource.data.reference, 60);
+      allow read, update, delete: if owner();
+    }
+  }
+}

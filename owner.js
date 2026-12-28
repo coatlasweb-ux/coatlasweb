@@ -1,4 +1,4 @@
-import { connect, OWNER } from "./fb.js";
+import { connect, wireLogin, OWNER } from "./fb.js";
 const $ = id => document.getElementById(id);
 const msg = $("msg"), form = $("prices");
 const names = { starter: "One-page website", business: "Business website", custom: "Full custom site" };
@@ -7,7 +7,7 @@ let stop = null;
 const fb = await connect();
 if (!fb) msg.textContent = "Firebase is not set up yet.";
 else {
-  $("login").onclick = () => fb.login().catch(() => { msg.textContent = "Sign-in did not finish. Try Chrome or Safari."; });
+  wireLogin(fb, t => { msg.textContent = t; });
   $("logout").onclick = () => fb.logout();
   form.onsubmit = async e => {
     e.preventDefault();
@@ -17,9 +17,14 @@ else {
     catch { $("saved").textContent = "Could not save"; }
   };
   fb.auth.onAuthStateChanged(fb.session, async user => {
-    const owner = !!user && user.email === OWNER;
-    $("login").hidden = !!user; $("logout").hidden = !user; $("panel").hidden = !owner;
-    msg.textContent = !user ? "Sign in with the owner Gmail." : owner ? "Signed in as " + user.email : "This account is not the owner.";
+    // Refresh so a just-clicked verification link counts.
+    if (user && !user.emailVerified) { await user.reload(); await user.getIdToken(true); }
+    const mine = !!user && user.email === OWNER;
+    const owner = mine && user.emailVerified;
+    $("resend").hidden = !(mine && !owner);
+    $("resend").onclick = () => fb.verify(user).then(() => { msg.textContent = "Sent. Open the link, then reload this page."; }, () => { msg.textContent = "Could not send. Try again later."; });
+    $("signedOut").hidden = !!user; $("logout").hidden = !user; $("panel").hidden = !owner;
+    msg.textContent = !user ? "Sign in with the owner account." : owner ? "Signed in as " + user.email : mine ? "Verify your email first, or sign out and use Google." : "This account is not the owner.";
     if (stop) { stop(); stop = null; }
     $("orders").replaceChildren();
     if (!owner) return;

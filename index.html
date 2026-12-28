@@ -198,7 +198,13 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 <dialog id="order" aria-labelledby="orderTitle">
   <h3 id="orderTitle" style="font-family:var(--display);margin:0"></h3>
   <p id="orderPrice" style="color:var(--gold);margin:4px 0 14px"></p>
-  <div id="signedOut"><p>Sign in with your Gmail to order.</p><button class="btn" type="button" id="login">Sign in with Google</button></div>
+  <div id="signedOut"><p>Sign in to order.</p><button class="btn" type="button" id="login">Sign in with Google</button>
+    <p>or use email</p>
+    <form id="authForm">
+      <label>Email<input name="email" type="email" required autocomplete="email"></label>
+      <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+      <button class="btn">Sign in</button> <button class="copy" type="button" id="register">Create account</button> <button class="copy" type="button" id="reset">Forgot password?</button>
+    </form></div>
   <form id="orderForm" hidden>
     <p style="font-size:14px;color:var(--muted)"><span id="who"></span> &middot; <button type="button" class="copy" id="logout">Sign out</button> <a id="ownerLink" href="owner.html" hidden>Dashboard</a></p>
     <label>Business name<input name="business" required maxlength="100"></label>

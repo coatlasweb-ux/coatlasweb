@@ -1,4 +1,4 @@
-import { connect, OWNER } from "./fb.js";
+import { connect, wireLogin, OWNER } from "./fb.js";
 const $ = id => document.getElementById(id);
 const dlg = $("order"), form = $("orderForm"), note = $("orderNote");
 let fb = null, user = null, plan = "", prices = {};
@@ -6,6 +6,7 @@ let fb = null, user = null, plan = "", prices = {};
 const ready = connect().then(async x => {
   fb = x;
   if (!fb) return;
+  wireLogin(fb, t => { note.textContent = t; });
   fb.auth.onAuthStateChanged(fb.session, u => { user = u; paint(); });
   const snap = await fb.db.getDoc(fb.db.doc(fb.store, "settings", "prices"));
   prices = snap.exists() ? snap.data() : {};
@@ -37,11 +38,6 @@ document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click",
   dlg.showModal();
 }));
 $("close").addEventListener("click", () => dlg.close());
-$("login").addEventListener("click", async () => {
-  note.textContent = "";
-  try { await fb.login(); }
-  catch (e) { note.textContent = "Sign-in did not finish. If you opened this inside Facebook or Messenger, open it in Chrome or Safari."; }
-});
 $("logout").addEventListener("click", () => fb.logout());
 form.addEventListener("submit", async e => {
   e.preventDefault();

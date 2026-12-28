@@ -12,5 +12,43 @@ export async function connect() {
     p.setCustomParameters({ prompt: "select_account" });
     return auth.signInWithPopup(session, p);
   };
-  return { auth, db, session, store: db.getFirestore(a), login, logout: () => auth.signOut(session) };
+  const emailLogin = (e, p) => auth.signInWithEmailAndPassword(session, e, p);
+  const register = async (e, p) => {
+    const c = await auth.createUserWithEmailAndPassword(session, e, p);
+    await auth.sendEmailVerification(c.user);
+  };
+  const reset = e => auth.sendPasswordResetEmail(session, e);
+  const verify = u => auth.sendEmailVerification(u);
+  return { emailLogin, register, reset, verify, auth, db, session, store: db.getFirestore(a), login, logout: () => auth.signOut(session) };
+}
+
+const errors = {
+  "auth/invalid-credential": "Wrong email or password.",
+  "auth/email-already-in-use": "That email already has an account. Sign in, or use Google.",
+  "auth/weak-password": "Use at least 6 characters for the password.",
+  "auth/invalid-email": "Check the email address.",
+  "auth/missing-password": "Enter your password.",
+  "auth/operation-not-allowed": "This sign-in method is not turned on yet.",
+  "auth/unauthorized-domain": "This website is not yet allowed in Firebase.",
+  "auth/too-many-requests": "Too many tries. Wait a few minutes."
+};
+
+// Wires the #authForm and Google button that both pages share.
+export function wireLogin(fb, say) {
+  const form = document.getElementById("authForm");
+  const run = async (task, done) => {
+    say("");
+    try { await task(); if (done) say(done); }
+    catch (e) { say(errors[e.code] || "Sign-in did not finish. If you are inside Facebook or Messenger, open this page in Chrome or Safari."); }
+  };
+  const email = () => form.elements.email.value.trim();
+  const password = () => form.elements.password.value;
+  document.getElementById("login").onclick = () => run(fb.login);
+  form.onsubmit = e => { e.preventDefault(); run(() => fb.emailLogin(email(), password())); };
+  document.getElementById("register").onclick = () => {
+    if (form.reportValidity()) run(() => fb.register(email(), password()), "Account created. Check your email to verify it.");
+  };
+  document.getElementById("reset").onclick = () => {
+    if (form.elements.email.reportValidity() && email()) run(() => fb.reset(email()), "If that email has an account, a reset link is on its way.");
+  };
 }

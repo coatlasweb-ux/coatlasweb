@@ -80,7 +80,8 @@ dialog{width:min(440px,calc(100% - 24px));max-height:90vh;background:var(--panel
 dialog::backdrop{background:rgba(0,0,0,.75)}
 dialog label{display:block;font-size:14px;color:var(--muted);margin-bottom:10px}
 dialog input,dialog select,dialog textarea{display:block;width:100%;margin-top:4px;padding:11px;border-radius:8px;border:1px solid #444;background:#1c1c1c;color:var(--fg);font:16px var(--body)}
-footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);font-size:14px}
+.myorder{margin:8px 0}
+footer{border-top:1px solid var(--line);padding-block:28px 90px;color:var(--muted);font-size:14px}
 @media (max-width:820px){
   header nav{display:none}
   .grid,.plans,.contact{grid-template-columns:1fr}
@@ -91,6 +92,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 @media (max-width:360px){header.top .btn{padding:8px 10px!important;font-size:13px!important}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
+<link rel="stylesheet" href="site.css">
 
 </head>
 <body>
@@ -133,6 +135,12 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
     <div class="card"><h3>Sports apparel</h3><p>Website concept for a sports apparel shop.</p><a class="btn ghost" href="https://coatlasweb-ux.github.io/Verdidademo/" target="_blank" rel="noopener">Try sample</a></div>
     <div class="card"><h3>LED logo decor</h3><p>Website concept for an LED logo decor business.</p><a class="btn ghost" href="https://coatlasweb-ux.github.io/Amordemo/" target="_blank" rel="noopener">Try sample</a></div>
   </div>
+</div></section>
+
+<section id="reviews"><div class="wrap">
+  <h2>Reviews</h2>
+  <p class="lead">From customers with a confirmed order.</p>
+  <div class="grid" id="reviewList"><p>No reviews yet.</p></div>
 </div></section>
 
 <section id="process"><div class="wrap">
@@ -197,7 +205,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
 </div></section>
 </main>
 
-<footer><div class="wrap">OneDay Website Co. &middot; Professional business websites in 24 hours &middot; Philippines &middot; <a href="owner.html">Owner</a></div></footer>
+<footer><div class="wrap">OneDay Website Co. &middot; Professional business websites in 24 hours &middot; Philippines &middot; <a href="terms.html">Terms</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="owner.html">Owner</a></div></footer>
 
 <dialog id="order" aria-labelledby="orderTitle">
   <h3 id="orderTitle" style="font-family:var(--display);margin:0"></h3>
@@ -213,6 +221,7 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
     <p style="font-size:14px;color:var(--muted)"><span id="who"></span> &middot; <button type="button" class="copy" id="logout">Sign out</button> <a id="ownerLink" href="owner.html" hidden>Dashboard</a></p>
     <button type="button" class="copy" id="resend" hidden>Send verification email</button>
   </div>
+  <div id="myOrders"></div>
   <form id="orderForm" hidden>
         <label>Business name<input name="business" required maxlength="100"></label>
     <label>Phone number<input name="phone" type="tel" required maxlength="30"></label>
@@ -222,12 +231,22 @@ footer{border-top:1px solid var(--line);padding-block:28px;color:var(--muted);fo
       <label>Paid with<select name="method"><option>GCash</option><option>Maya</option><option>PayPal</option></select></label>
       <label>Reference number<input name="reference" maxlength="60"></label>
     </div>
+    <p style="font-size:13px">By ordering you agree to the <a href="terms.html">Terms</a> and <a href="privacy.html">Privacy Policy</a>.</p>
     <button class="btn" id="send">Place order</button>
   </form>
   <p id="orderNote" role="status"></p>
   <button class="copy" type="button" id="close">Close</button>
 </dialog>
 
+<button class="btn" type="button" id="chatButton" style="position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:8">Chat with us</button>
+<dialog id="chat" aria-label="Chat with us">
+  <h3 style="font-family:var(--display);margin:0 0 10px">Chat with us</h3>
+  <p class="note">Send messages, photos, videos or website files (up to 10 MB). <a href="privacy.html">Privacy</a></p>
+  <div id="chatBox"></div>
+  <p><button class="copy" type="button" id="chatClose">Close</button></p>
+</dialog>
+
+<script src="consent.js"></script>
 <script src="firebase-config.js"></script>
 <script type="module" src="shop.js"></script>
 <script>

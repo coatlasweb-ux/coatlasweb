@@ -5,40 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Owner dashboard</title>
+<link rel="stylesheet" href="site.css">
 <style>
-body{margin:0 auto;max-width:720px;padding:16px;background:#0a0a0a;color:#f5f2ea;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
-h1{color:#f2c94c;font-size:26px}h2{font-size:19px;margin-top:28px}
-.card{background:#141414;border:1px solid #2a2a2a;border-radius:12px;padding:14px;margin-bottom:12px;overflow-wrap:anywhere;white-space:pre-line}
-input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #444;background:#1c1c1c;color:inherit}
-button{background:#f2c94c;color:#1a1400;font-weight:600;border:0;cursor:pointer}
+body{margin:0 auto;max-width:720px;padding:16px;background:radial-gradient(ellipse at 90% 0,#2b2208,transparent 50%),#0a0a0a;min-height:100vh;box-sizing:border-box;color:#f5f2ea;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+h1{color:#f2c94c;font-size:26px;margin:4px 0}h2{font-size:18px;margin:24px 0 10px}
+input,select,button{font:inherit;padding:10px;border-radius:10px;border:1px solid #444;background:#1c1c1c;color:inherit}
+button{background:#f2c94c;color:#1a1400;font-weight:700;border:0;cursor:pointer}
+button.quiet{background:#1c1c1c;color:#f2c94c;border:1px solid #6b5a1f}
 label{display:block;margin-bottom:10px}label input{display:block;width:100%;box-sizing:border-box}
-[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:#0a0a0a;padding:10px 0}
+.tabs button{background:#171717;color:#a8a395;white-space:nowrap}.tabs button.on{background:#f2c94c;color:#1a1400}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:linear-gradient(160deg,#1b1b1b,#111);border:1px solid #2f2a17;border-radius:16px;padding:14px;margin-bottom:10px;overflow-wrap:anywhere;white-space:pre-line}
+.stats .card{margin:0;white-space:normal;color:#a8a395;font-size:14px}.stats b{display:block;font-size:34px;color:#f2c94c}
+.bars{display:flex;align-items:flex-end;gap:6px;height:130px}.bars div{flex:1;text-align:center;font-size:11px;color:#a8a395}
+.bars i{display:block;background:#f2c94c;border-radius:6px 6px 0 0;min-height:2px}
+.tally{display:flex;align-items:center;gap:10px;white-space:normal}.tally span{flex:1}.tally b{font-size:26px;min-width:2ch;text-align:center}
+.tally button{width:48px;height:48px;font-size:24px;padding:0}
+.chatrow{display:block;width:100%;text-align:left;margin-bottom:8px;background:#171717;color:inherit;border:1px solid #333;overflow-wrap:anywhere}
+.btn{width:100%}
 </style>
 </head>
 <body>
 <h1>Owner dashboard</h1>
 <p id="msg">Loading…</p>
 <div id="signedOut" hidden>
-<button class="" type="button" id="login">Sign in with Google</button>
-    <p>or use email</p>
-    <form id="authForm">
-      <label>Email<input name="email" type="email" required autocomplete="email"></label>
-      <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
-      <button class="">Sign in</button> <button class="" type="button" id="register">Create account</button> <button class="" type="button" id="reset">Forgot password?</button>
-    </form>
+  <button type="button" id="login">Sign in with Google</button>
+  <p>or use email</p>
+  <form id="authForm">
+    <label>Email<input name="email" type="email" required autocomplete="email"></label>
+    <label>Password<input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+    <button>Sign in</button> <button type="button" class="quiet" id="register">Create account</button> <button type="button" class="quiet" id="reset">Forgot password?</button>
+  </form>
 </div>
 <button id="resend" hidden>Send verification email</button>
-<button id="logout" hidden>Sign out</button>
+<button id="logout" class="quiet" hidden>Sign out</button>
 <div id="panel" hidden>
-  <h2>Prices</h2>
-  <form id="prices">
-    <label>One-page website<input name="starter" maxlength="30" placeholder="Leave blank for Price on request"></label>
-    <label>Business website<input name="business" maxlength="30"></label>
-    <label>Full custom site<input name="custom" maxlength="30"></label>
-    <button>Save prices</button> <span id="saved"></span>
-  </form>
-  <h2>Orders</h2>
-  <div id="orders"></div>
+  <nav class="tabs">
+    <button type="button" data-tab="home" class="on">Overview</button><button type="button" data-tab="ordersTab">Orders</button><button type="button" data-tab="chats">Chats</button><button type="button" data-tab="reviewsTab">Reviews</button><button type="button" data-tab="pricesTab">Prices</button>
+  </nav>
+  <section id="home">
+    <div class="stats">
+      <div class="card"><b id="today">0</b>visits today</div>
+      <div class="card"><b id="all">0</b>visits all time</div>
+      <div class="card"><b id="sold">0</b>sales counted</div>
+      <div class="card"><b id="count">0</b>online orders</div>
+    </div>
+    <h2>Visits, last 7 days</h2>
+    <div class="card"><div class="bars" id="bars"></div></div>
+    <h2>Sales by package</h2>
+    <p class="note">Tap + when someone buys, − to undo.</p>
+    <div id="tally"></div>
+  </section>
+  <section id="ordersTab" hidden><div id="orders"></div></section>
+  <section id="chats" hidden>
+    <div id="chatList"></div>
+    <div id="thread" hidden>
+      <p><button type="button" class="quiet" id="back">← All chats</button> <button type="button" class="quiet" id="wipe">Delete history</button></p>
+      <p id="withWho" class="note"></p>
+      <div id="chatBox"></div>
+    </div>
+  </section>
+  <section id="reviewsTab" hidden><div id="reviews"></div></section>
+  <section id="pricesTab" hidden>
+    <form id="prices">
+      <label>One-page website<input name="starter" maxlength="30" placeholder="Leave blank for Price on request"></label>
+      <label>Business website<input name="business" maxlength="30"></label>
+      <label>Full custom site<input name="custom" maxlength="30"></label>
+      <button>Save prices</button> <span id="saved"></span>
+    </form>
+  </section>
 </div>
 <p><a href="./" style="color:#f2c94c">Back to website</a></p>
 <script src="firebase-config.js"></script>

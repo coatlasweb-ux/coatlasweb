@@ -25,7 +25,63 @@ service cloud.firestore {
         && text(request.resource.data.details, 1000)
         && text(request.resource.data.method, 10)
         && text(request.resource.data.reference, 60);
-      allow read, update, delete: if owner();
+      allow read: if owner() || (request.auth != null && resource.data.uid == request.auth.uid);
+      allow update, delete: if owner();
+    }
+
+    // Anyone may add exactly one to a day's visit count.
+    match /visits/{day} {
+      allow read: if owner();
+      allow create: if day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && request.resource.data.keys().hasOnly(['total']) && request.resource.data.total == 1;
+      allow update: if request.resource.data.keys().hasOnly(['total']) && request.resource.data.total == resource.data.total + 1;
+    }
+    match /stats/sales {
+      allow read, write: if owner();
+    }
+
+    // One review per order, only after the owner marks it paid.
+    match /reviews/{id} {
+      allow read: if true;
+      allow delete: if owner();
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid','plan','rating','name','text','created'])
+        && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(id)).data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/orders/$(id)).data.status in ['paid','building','done']
+        && request.resource.data.plan == get(/databases/$(database)/documents/orders/$(id)).data.plan
+        && request.resource.data.rating in [1,2,3,4,5]
+        && text(request.resource.data.name, 40)
+        && text(request.resource.data.text, 500)
+        && request.resource.data.created == request.time;
+    }
+
+    // Each customer sees only their own chat. Only the owner can delete.
+    match /chats/{uid} {
+      function member() { return owner() || (request.auth != null && request.auth.uid == uid); }
+      allow read: if member();
+      allow create, update: if member() && request.resource.data.keys().hasOnly(['email','updated','last'])
+        && text(request.resource.data.last, 100)
+        && (owner() || request.resource.data.email == request.auth.token.email);
+      allow delete: if owner();
+      match /messages/{id} {
+        allow read: if member();
+        allow create: if member()
+          && request.resource.data.keys().hasOnly(['from','text','name','type','pieces','created'])
+          && request.resource.data.from == request.auth.uid
+          && text(request.resource.data.text, 2000)
+          && text(request.resource.data.name, 120)
+          && text(request.resource.data.type, 100)
+          && request.resource.data.pieces is int && request.resource.data.pieces >= 0 && request.resource.data.pieces <= 12
+          && request.resource.data.created == request.time;
+        allow delete: if owner();
+        match /pieces/{n} {
+          allow read: if member();
+          allow create: if member() && n.matches('^([0-9]|1[01])$')
+            && request.resource.data.keys().hasOnly(['data'])
+            && request.resource.data.data is bytes && request.resource.data.data.size() <= 900000;
+          allow delete: if owner();
+        }
+      }
     }
   }
 }

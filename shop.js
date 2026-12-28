@@ -1,4 +1,4 @@
-import { connect, wireLogin, OWNER } from "./fb.js";
+import { connect, wireLogin, explain, OWNER } from "./fb.js";
 const $ = id => document.getElementById(id);
 const dlg = $("order"), form = $("orderForm"), note = $("orderNote");
 let fb = null, user = null, plan = "", prices = {};
@@ -15,28 +15,35 @@ const ready = connect().then(async x => {
 
 function paint() {
   $("signedOut").hidden = !!user;
-  form.hidden = !user;
+  form.hidden = !user || !plan;
+  $("account").hidden = !user;
+  $("resend").hidden = !user || user.emailVerified;
+  $("navLogin").textContent = user ? "Account" : "Sign in";
   $("who").textContent = user ? "Signed in as " + user.email : "";
   $("ownerLink").hidden = !(user && user.email === OWNER);
   const price = prices[plan];
-  $("orderPrice").textContent = price || "Price on request";
+  $("orderPrice").textContent = plan ? price || "Price on request" : "";
   $("payFields").hidden = !price;
   form.elements.reference.required = !!price;
   $("send").textContent = price ? "Place order" : "Request a quote";
 }
 
-document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", async () => {
-  plan = b.dataset.buy;
-  $("orderTitle").textContent = b.dataset.name;
+async function open(key, title) {
+  plan = key;
+  $("orderTitle").textContent = title;
   note.textContent = "";
+  if (!dlg.open) dlg.showModal();
   await ready;
   if (!fb) {
     $("signedOut").hidden = true; form.hidden = true;
-    $("orderPrice").textContent = "";
-    note.textContent = "Online ordering is opening soon. For now, message us on Facebook.";
+    note.textContent = "Online sign-in is not available right now. Please message us on Facebook.";
   } else paint();
-  dlg.showModal();
-}));
+}
+document.querySelectorAll("[data-buy]").forEach(b => b.addEventListener("click", () => open(b.dataset.buy, b.dataset.name)));
+$("navLogin").addEventListener("click", () => open("", "Your account"));
+$("resend").addEventListener("click", () => fb.verify(user).then(
+  () => { note.textContent = "Verification email sent. Check your inbox and spam."; },
+  e => { note.textContent = explain(e); }));
 $("close").addEventListener("click", () => dlg.close());
 $("logout").addEventListener("click", () => fb.logout());
 form.addEventListener("submit", async e => {

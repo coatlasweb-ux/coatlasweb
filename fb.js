@@ -33,13 +33,18 @@ const errors = {
   "auth/too-many-requests": "Too many tries. Wait a few minutes."
 };
 
+export function explain(e) {
+  if (/FBAN|FBAV|Instagram|Messenger/i.test(navigator.userAgent)) return "Open this page in Chrome or Safari, then try again.";
+  return errors[e.code] || "That did not work (" + (e.code || e.message) + "). Please send us a screenshot.";
+}
+
 // Wires the #authForm and Google button that both pages share.
 export function wireLogin(fb, say) {
   const form = document.getElementById("authForm");
   const run = async (task, done) => {
     say("");
     try { await task(); if (done) say(done); }
-    catch (e) { say(errors[e.code] || "Sign-in did not finish. If you are inside Facebook or Messenger, open this page in Chrome or Safari."); }
+    catch (e) { console.error(e); say(explain(e)); }
   };
   const email = () => form.elements.email.value.trim();
   const password = () => form.elements.password.value;

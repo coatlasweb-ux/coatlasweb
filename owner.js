@@ -1,4 +1,4 @@
-import { connect, wireLogin, OWNER } from "./fb.js";
+import { connect, wireLogin, explain, OWNER } from "./fb.js";
 const $ = id => document.getElementById(id);
 const msg = $("msg"), form = $("prices");
 const names = { starter: "One-page website", business: "Business website", custom: "Full custom site" };
@@ -22,7 +22,7 @@ else {
     const mine = !!user && user.email === OWNER;
     const owner = mine && user.emailVerified;
     $("resend").hidden = !(mine && !owner);
-    $("resend").onclick = () => fb.verify(user).then(() => { msg.textContent = "Sent. Open the link, then reload this page."; }, () => { msg.textContent = "Could not send. Try again later."; });
+    $("resend").onclick = () => fb.verify(user).then(() => { msg.textContent = "Sent. Open the link, then reload this page."; }, e => { msg.textContent = explain(e); });
     $("signedOut").hidden = !!user; $("logout").hidden = !user; $("panel").hidden = !owner;
     msg.textContent = !user ? "Sign in with the owner account." : owner ? "Signed in as " + user.email : mine ? "Verify your email first, or sign out and use Google." : "This account is not the owner.";
     if (stop) { stop(); stop = null; }
